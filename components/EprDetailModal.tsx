@@ -96,7 +96,7 @@ export default function EprDetailModal({ eprId, onClose, onUpdate, currentUser }
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent">
         <div className="bg-white p-6 rounded-lg shadow-xl">Loading...</div>
       </div>
     );
@@ -107,7 +107,7 @@ export default function EprDetailModal({ eprId, onClose, onUpdate, currentUser }
   const canEdit = (currentUser.role === 'admin' || currentUser.id === epr.evaluatorId) && epr.status !== 'archived';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">Performance Record Details</h2>

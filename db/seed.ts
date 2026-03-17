@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { subMonths } from 'date-fns';
 
 async function main() {
-  console.log('Seeding database...');
+  // Seed script (intentionally minimal output for clean submissions)
 
   // Clear existing data
   await db.delete(eprRecords);
@@ -111,7 +111,6 @@ async function main() {
 
   await db.insert(eprRecords).values(eprData);
 
-  console.log('Database seeded successfully!');
 }
 
 main().catch((e) => {

@@ -65,36 +65,46 @@ export async function POST(request: Request) {
     } = body;
 
     // Validation
-    if (!personId || !evaluatorId || !roleType || !periodStart || !periodEnd || !overallRating || !technicalSkillsRating || !nonTechnicalSkillsRating || !remarks || !status) {
+    if (
+      !personId ||
+      !evaluatorId ||
+      !roleType ||
+      !periodStart ||
+      !periodEnd ||
+      overallRating === undefined ||
+      technicalSkillsRating === undefined ||
+      nonTechnicalSkillsRating === undefined ||
+      !remarks ||
+      !status
+    ) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    if (overallRating < 1 || overallRating > 5 || technicalSkillsRating < 1 || technicalSkillsRating > 5 || nonTechnicalSkillsRating < 1 || nonTechnicalSkillsRating > 5) {
+    const o = Number(overallRating);
+    const t = Number(technicalSkillsRating);
+    const n = Number(nonTechnicalSkillsRating);
+
+    if (o < 1 || o > 5 || t < 1 || t > 5 || n < 1 || n > 5) {
       return NextResponse.json({ error: 'Ratings must be between 1 and 5' }, { status: 400 });
     }
 
-    if (new Date(periodEnd) < new Date(periodStart)) {
+    const start = new Date(periodStart);
+    const end = new Date(periodEnd);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      return NextResponse.json({ error: 'Invalid periodStart/periodEnd date format' }, { status: 400 });
+    }
+
+    if (end < start) {
       return NextResponse.json({ error: 'periodEnd must be after periodStart' }, { status: 400 });
     }
 
-    // Verify referenced users exist
-    const referencedUsers = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.id, personId))
-      .limit(1);
-
-    if (referencedUsers.length === 0) {
+    // Ensure personId + evaluatorId exist (assessment requirement)
+    const [personExists] = await db.select({ id: users.id }).from(users).where(eq(users.id, personId)).limit(1);
+    if (!personExists) {
       return NextResponse.json({ error: 'personId does not exist' }, { status: 400 });
     }
-
-    const evaluatorUsers = await db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.id, evaluatorId))
-      .limit(1);
-
-    if (evaluatorUsers.length === 0) {
+    const [evaluatorExists] = await db.select({ id: users.id }).from(users).where(eq(users.id, evaluatorId)).limit(1);
+    if (!evaluatorExists) {
       return NextResponse.json({ error: 'evaluatorId does not exist' }, { status: 400 });
     }
 
@@ -104,11 +114,11 @@ export async function POST(request: Request) {
       evaluatorId,
       roleType,
   // These columns are DATE in PostgreSQL; Drizzle expects a string (YYYY-MM-DD) for DATE.
-  periodStart: new Date(periodStart).toISOString().slice(0, 10),
-  periodEnd: new Date(periodEnd).toISOString().slice(0, 10),
-      overallRating,
-      technicalSkillsRating,
-      nonTechnicalSkillsRating,
+  periodStart: start.toISOString().slice(0, 10),
+  periodEnd: end.toISOString().slice(0, 10),
+      overallRating: o,
+      technicalSkillsRating: t,
+      nonTechnicalSkillsRating: n,
       remarks,
       status,
     };

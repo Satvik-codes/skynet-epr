@@ -53,13 +53,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     } = body;
 
     // Validation
-    if (overallRating && (overallRating < 1 || overallRating > 5)) {
+  if (overallRating !== undefined && (Number(overallRating) < 1 || Number(overallRating) > 5)) {
       return NextResponse.json({ error: 'overallRating must be between 1 and 5' }, { status: 400 });
     }
-    if (technicalSkillsRating && (technicalSkillsRating < 1 || technicalSkillsRating > 5)) {
+  if (technicalSkillsRating !== undefined && (Number(technicalSkillsRating) < 1 || Number(technicalSkillsRating) > 5)) {
       return NextResponse.json({ error: 'technicalSkillsRating must be between 1 and 5' }, { status: 400 });
     }
-    if (nonTechnicalSkillsRating && (nonTechnicalSkillsRating < 1 || nonTechnicalSkillsRating > 5)) {
+  if (nonTechnicalSkillsRating !== undefined && (Number(nonTechnicalSkillsRating) < 1 || Number(nonTechnicalSkillsRating) > 5)) {
       return NextResponse.json({ error: 'nonTechnicalSkillsRating must be between 1 and 5' }, { status: 400 });
     }
 
